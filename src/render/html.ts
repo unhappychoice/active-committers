@@ -5,13 +5,13 @@ import { layout, escape } from "./layout.js";
 
 export type PageMeta = { generatedOn: string; since: string; candidates: number };
 
-const TAGLINE = "The most active GitHub users by location over the last 52 weeks. No yearly limits.";
+const TAGLINE = "The most active GitHub users by location over the last 52 weeks. Every commit counts.";
 
 export const indexPage = (locations: Location[], meta: PageMeta): string =>
   layout(
     { title: "Active Committers", description: TAGLINE, path: "" },
     `<p class="lead">The most active GitHub users by location over the last 52 weeks.
-No yearly limits: everyone is ranked by what they actually did.</p>
+Every commit counts: everyone is ranked by what they actually did.</p>
 <ul class="locations">${locations.map((l) => `<li><a href="${l.slug}.html">${escape(l.title)}</a></li>`).join("")}</ul>
 ${footer(meta)}`,
   );
@@ -20,7 +20,7 @@ export const rankingPage = (location: Location, tab: Tab, ranked: Ranked[], meta
   layout(
     {
       title: `Most active GitHub users in ${location.title} · ${tab.label}`,
-      description: `${tab.label} of the most active GitHub users in ${location.title} over the last 52 weeks. No yearly limits.`,
+      description: `${tab.label} of the most active GitHub users in ${location.title} over the last 52 weeks. Every commit counts.`,
       path: `${location.slug}${tab.suffix}.html`,
     },
     `<h2>Most active GitHub users in ${escape(location.title)}</h2>
