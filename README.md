@@ -19,9 +19,7 @@
 
 ## Why
 
-Commit and contribution rankings are a fun way to find people who build a lot in your area. With AI coding agents, the most active developers now produce far more than they used to, and some rankings respond by leaving out anyone above a fixed yearly count.
-
-Active Committers doesn't. The top of each list shows the people who actually did the most, however they work.
+Rankings like these are a fun way to find the people who build the most in your area. The top of each list shows the people who actually did the most, however they work.
 
 ## Rankings
 
