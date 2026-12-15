@@ -41,7 +41,9 @@ Add an entry to [`src/locations.ts`](src/locations.ts):
 ```
 
 - `slug` is used in page and badge URLs, so keep it lowercase with underscores.
-- `include` lists the terms matched against the location on GitHub profiles. Use `+` for spaces (`"new+york"`).
+- `include` lists the terms matched against the location on GitHub profiles. Use `+` for spaces (`"new+york"`). Terms starting with a comma (`",+CA"`) are upper-case abbreviations and lose to a city or country name of another location.
+- `exclude` (optional) lists terms that rule the location out, for places that share a name (`"el+salvador"` for Brazil's `"salvador"`).
+- Add cases to `src/collect/match.test.ts` for any ambiguous names.
 
 The location shows up after the next run has discovered its users and synced their weeks.
 
