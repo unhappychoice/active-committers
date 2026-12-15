@@ -6,6 +6,7 @@ export const WINDOW_WEEKS = 52;
 export const REFRESH_WEEKS = 2;
 export const DISCOVERY_INTERVAL_DAYS = 7;
 export const WINDOWS_PER_QUERY = 60;
+export const CONCURRENCY = Number(process.env.CONCURRENCY ?? 4);
 export const BUDGET_MINUTES = Number(process.env.BUDGET_MINUTES ?? 300);
 export const DATA_DIR = process.env.DATA_DIR ?? "data";
 export const SITE_DIR = process.env.SITE_DIR ?? "site";

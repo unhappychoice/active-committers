@@ -27,6 +27,7 @@ npx serve site   # or any static file server
 | `LOCATIONS` | all | Comma-separated location slugs |
 | `CANDIDATES` | `1000` | Users searched per location |
 | `BUDGET_MINUTES` | `300` | Time budget for one `collect` run |
+| `CONCURRENCY` | `4` | Contribution queries sent at the same time |
 | `DATA_DIR` | `data` | Where the collected data is stored |
 | `SITE_DIR` | `site` | Where the site is written |
 | `SITE_URL` | the GitHub Pages URL | Base URL used in canonical and Open Graph tags |

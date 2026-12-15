@@ -1,18 +1,34 @@
-import { REFRESH_WEEKS, WINDOWS_PER_QUERY, WINDOW_WEEKS } from "../config.js";
-import { hasTime } from "../budget.js";
+import { CONCURRENCY, REFRESH_WEEKS, WINDOWS_PER_QUERY, WINDOW_WEEKS } from "../config.js";
+import { BudgetExceeded, hasTime } from "../budget.js";
 import type { WeekRequest, WeekResults } from "../github/contributions.js";
 import type { Store } from "../types.js";
 import { today, windowWeeks } from "../weeks.js";
 import { fetchAdaptive } from "./fetch.js";
 
-export const sync = (store: Store, now: Date): Promise<number> => {
+export const sync = async (store: Store, now: Date): Promise<number> => {
   const batches = pack(workPlan(store, now), WINDOWS_PER_QUERY);
-  console.log(`syncing ${batches.length} batches`);
-  return batches.reduce(
-    (chain, batch, i) =>
-      chain.then((done) => (hasTime() ? syncBatch(store, batch, now, `${i + 1}/${batches.length}`).then(() => done + 1) : done)),
-    Promise.resolve(0),
+  const queue = { entries: batches.entries(), stopped: false, total: batches.length };
+  console.log(`syncing ${batches.length} batches with ${CONCURRENCY} workers`);
+  const done = await Promise.all(Array.from({ length: CONCURRENCY }, () => work(store, queue, now)));
+  return done.reduce((sum, count) => sum + count, 0);
+};
+
+type Queue = { entries: IterableIterator<[number, WeekRequest[]]>; stopped: boolean; total: number };
+
+const work = async (store: Store, queue: Queue, now: Date): Promise<number> => {
+  const next = queue.entries.next();
+  if (next.done || queue.stopped || !hasTime()) return 0;
+  const [i, batch] = next.value;
+  const synced = await syncBatch(store, batch, now, `${i + 1}/${queue.total}`).then(
+    () => true,
+    (error: unknown) => {
+      if (!(error instanceof BudgetExceeded)) throw error;
+      queue.stopped = true;
+      console.log(error.message);
+      return false;
+    },
   );
+  return synced ? 1 + (await work(store, queue, now)) : 0;
 };
 
 export const workPlan = (store: Store, now: Date): WeekRequest[] => {
