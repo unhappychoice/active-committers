@@ -18,7 +18,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-24.04
-    timeout-minutes: 340
+    timeout-minutes: 120
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -41,7 +41,7 @@ jobs:
         id: collect
         env:
           GITHUB_TOKEN: ${{ secrets.COLLECTOR_TOKEN || github.token }}
-          BUDGET_MINUTES: 280
+          BUDGET_MINUTES: 55
         run: node dist/cli.js collect
       - name: save the data branch
         if: ${{ !cancelled() }}
