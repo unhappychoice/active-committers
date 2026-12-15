@@ -8,7 +8,11 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system
 main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-h1 { font-size: 1.6rem; margin: 0.4em 0; }
+header { margin-bottom: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-size: 1.35rem; font-weight: 700; }
+.brand:hover { text-decoration: none; }
+.brand img { border-radius: 7px; }
+h2 { font-size: 1.4rem; margin: 0.6em 0 0.4em; }
 .lead { color: var(--muted); }
 .locations { columns: 2; padding-left: 1.2em; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin: 16px 0 8px; }

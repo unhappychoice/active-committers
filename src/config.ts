@@ -9,6 +9,8 @@ export const WINDOWS_PER_QUERY = 60;
 export const BUDGET_MINUTES = Number(process.env.BUDGET_MINUTES ?? 300);
 export const DATA_DIR = process.env.DATA_DIR ?? "data";
 export const SITE_DIR = process.env.SITE_DIR ?? "site";
+export const SITE_URL = process.env.SITE_URL ?? "https://unhappychoice.github.io/active-committers";
+export const ASSETS_DIR = "assets";
 
 export const selectedLocations = (): Location[] => {
   const wanted = process.env.LOCATIONS?.split(",").map((slug) => slug.trim());
