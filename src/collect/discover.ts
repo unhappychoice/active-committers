@@ -1,0 +1,39 @@
+import { CANDIDATES_PER_LOCATION, DISCOVERY_INTERVAL_DAYS, selectedLocations } from "../config.js";
+import { hasTime } from "../budget.js";
+import { searchCandidates, type Candidate } from "../github/search.js";
+import type { Location } from "../locations.js";
+import { userKey, type Store } from "../types.js";
+import { today } from "../weeks.js";
+
+export const discover = async (store: Store, now: Date): Promise<number> => {
+  const discovered = await staleLocations(store, now).reduce(
+    (chain, location) => chain.then((done) => (hasTime() ? discoverLocation(store, location, now).then(() => done + 1) : done)),
+    Promise.resolve(0),
+  );
+  removeOrphans(store);
+  return discovered;
+};
+
+const staleLocations = (store: Store, now: Date): Location[] =>
+  selectedLocations().filter((location) => {
+    const discoveredOn = store.locations[location.slug]?.discoveredOn;
+    return !discoveredOn || now.getTime() - Date.parse(discoveredOn) >= DISCOVERY_INTERVAL_DAYS * 86_400_000;
+  });
+
+const discoverLocation = async (store: Store, location: Location, now: Date): Promise<void> => {
+  const candidates = await searchCandidates(location, CANDIDATES_PER_LOCATION);
+  candidates.forEach((candidate) => upsert(store, candidate));
+  store.locations[location.slug] = { discoveredOn: today(now), logins: candidates.map((c) => c.login) };
+  console.log(`discovered ${candidates.length} users in ${location.slug}`);
+};
+
+const upsert = (store: Store, candidate: Candidate): void => {
+  const key = userKey(candidate.login);
+  const existing = store.users.get(key);
+  store.users.set(key, { refreshedOn: null, weeks: {}, ...existing, ...candidate });
+};
+
+const removeOrphans = (store: Store): void => {
+  const known = new Set(Object.values(store.locations).flatMap((location) => location.logins.map(userKey)));
+  [...store.users.keys()].filter((key) => !known.has(key)).forEach((key) => store.users.delete(key));
+};

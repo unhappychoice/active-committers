@@ -1,0 +1,20 @@
+{
+  "name": "active-committers",
+  "version": "0.1.0",
+  "description": "Most active GitHub users by location, without yearly limits",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "collect": "node dist/cli.js collect",
+    "render": "node dist/cli.js render",
+    "test": "npm run build && node --test 'dist/**/*.test.js'"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

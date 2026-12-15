@@ -1,0 +1,40 @@
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { CANDIDATES_PER_LOCATION, SITE_DIR, WINDOW_WEEKS, selectedLocations } from "../config.js";
+import type { Location } from "../locations.js";
+import { candidates, rankLocation, type Ranked } from "../rank.js";
+import { TABS, type Store, type Tab } from "../types.js";
+import { today, windowWeeks } from "../weeks.js";
+import { badgeSvg } from "./badge.js";
+import { indexPage, rankingPage, type PageMeta } from "./html.js";
+
+type Page = { location: Location; tab: Tab; ranked: Ranked[] };
+
+export const renderSite = async (store: Store, now: Date): Promise<void> => {
+  const locations = selectedLocations().filter((location) => store.locations[location.slug]);
+  const meta: PageMeta = { generatedOn: today(now), since: windowWeeks(now, WINDOW_WEEKS).at(-1) ?? "", candidates: CANDIDATES_PER_LOCATION };
+  const pages = locations.flatMap((location) => TABS.map((tab) => ({ location, tab, ranked: rankLocation(store, location.slug, tab, now) })));
+  await rm(SITE_DIR, { recursive: true, force: true });
+  await mkdir(SITE_DIR, { recursive: true });
+  await writeFile(join(SITE_DIR, "index.html"), indexPage(locations, meta));
+  await pages.reduce((chain, page) => chain.then(() => writePage(store, page, meta)), Promise.resolve());
+  console.log(`rendered ${pages.length} pages for ${locations.length} locations`);
+};
+
+const writePage = async (store: Store, page: Page, meta: PageMeta): Promise<void> => {
+  const name = `${page.location.slug}${page.tab.suffix}`;
+  await writeFile(join(SITE_DIR, `${name}.html`), rankingPage(page.location, page.tab, page.ranked, meta));
+  await writeFile(join(SITE_DIR, `${name}.json`), JSON.stringify({ generatedOn: meta.generatedOn, users: page.ranked }));
+  await writeBadges(store, page, name);
+};
+
+const writeBadges = async (store: Store, page: Page, name: string): Promise<void> => {
+  const dir = join(SITE_DIR, "badges", name);
+  const ranks = new Map(page.ranked.map((entry) => [entry.login, entry.rank]));
+  await mkdir(dir, { recursive: true });
+  await Promise.all(
+    candidates(store, page.location.slug).map((user) =>
+      writeFile(join(dir, `${user.login}.svg`), badgeSvg(page.location.title, page.tab.label, ranks.get(user.login) ?? null)),
+    ),
+  );
+};

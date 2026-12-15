@@ -1,0 +1,68 @@
+name: update rankings
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-rankings
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: restore the data branch
+        run: |
+          mkdir -p data
+          if git ls-remote --exit-code origin refs/heads/data > /dev/null; then
+            git fetch -q --depth 1 origin data
+            git archive FETCH_HEAD | tar -x -C data
+          fi
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: collect contributions
+        id: collect
+        env:
+          GITHUB_TOKEN: ${{ secrets.COLLECTOR_TOKEN || github.token }}
+          BUDGET_MINUTES: 280
+        run: node dist/cli.js collect
+      - name: save the data branch
+        if: ${{ !cancelled() }}
+        working-directory: data
+        env:
+          PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git init -q -b data
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "chore: update data"
+          git push -q -f "$PUSH_URL" data
+      - name: render the site
+        run: node dist/cli.js render
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5.0.1
+      - name: start the next run while work is left
+        if: ${{ steps.collect.outputs.continue == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --repo ${{ github.repository }} --ref ${{ github.ref_name }}
