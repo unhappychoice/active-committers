@@ -1,5 +1,5 @@
 import { CANDIDATES_PER_LOCATION, DISCOVERY_INTERVAL_DAYS, selectedLocations } from "../config.js";
-import { hasTime } from "../budget.js";
+import { BudgetExceeded, hasTime } from "../budget.js";
 import { searchCandidates, type Candidate } from "../github/search.js";
 import type { Location } from "../locations.js";
 import { userKey, type Store } from "../types.js";
@@ -20,7 +20,13 @@ const staleLocations = (store: Store, now: Date): Location[] =>
     return !discoveredOn || now.getTime() - Date.parse(discoveredOn) >= DISCOVERY_INTERVAL_DAYS * 86_400_000;
   });
 
-const discoverLocation = async (store: Store, location: Location, now: Date): Promise<void> => {
+const discoverLocation = (store: Store, location: Location, now: Date): Promise<void> =>
+  searchLocation(store, location, now).catch((error: unknown) => {
+    if (error instanceof BudgetExceeded) throw error;
+    console.warn(`discovery failed for ${location.slug}: ${error instanceof Error ? error.message : error}`);
+  });
+
+const searchLocation = async (store: Store, location: Location, now: Date): Promise<void> => {
   const candidates = await searchCandidates(location, CANDIDATES_PER_LOCATION);
   candidates.forEach((candidate) => upsert(store, candidate));
   store.locations[location.slug] = { discoveredOn: today(now), logins: candidates.map((c) => c.login) };
