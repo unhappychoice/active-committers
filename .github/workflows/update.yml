@@ -19,9 +19,8 @@ jobs:
   update:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      continue: ${{ steps.collect.outputs.continue }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: restore the data branch
@@ -59,10 +58,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5.0.1
       - name: start the next run while work is left
-        if: ${{ steps.collect.outputs.continue == 'true' }}
+        if: ${{ needs.update.outputs.continue == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run update.yml --repo ${{ github.repository }} --ref ${{ github.ref_name }}
