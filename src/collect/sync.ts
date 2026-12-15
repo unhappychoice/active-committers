@@ -1,5 +1,5 @@
 import { CONCURRENCY, REFRESH_WEEKS, WINDOWS_PER_QUERY, WINDOW_WEEKS } from "../config.js";
-import { BudgetExceeded, hasTime } from "../budget.js";
+import { StopRun, hasTime } from "../budget.js";
 import type { WeekRequest, WeekResults } from "../github/contributions.js";
 import type { Store } from "../types.js";
 import { today, windowWeeks } from "../weeks.js";
@@ -22,7 +22,7 @@ const work = async (store: Store, queue: Queue, now: Date): Promise<number> => {
   const synced = await syncBatch(store, batch, now, `${i + 1}/${queue.total}`).then(
     () => true,
     (error: unknown) => {
-      if (!(error instanceof BudgetExceeded)) throw error;
+      if (!(error instanceof StopRun)) throw error;
       queue.stopped = true;
       console.log(error.message);
       return false;

@@ -1,9 +1,9 @@
-import { BudgetExceeded } from "../budget.js";
+import { StopRun } from "../budget.js";
 import { fetchWeeks, type WeekRequest, type WeekResults } from "../github/contributions.js";
 
 export const fetchAdaptive = (requests: WeekRequest[], now: Date): Promise<WeekResults> =>
   fetchWeeks(requests, now).catch((error: unknown) => {
-    if (error instanceof BudgetExceeded) throw error;
+    if (error instanceof StopRun) throw error;
     return splitAndFetch(requests, now, error);
   });
 

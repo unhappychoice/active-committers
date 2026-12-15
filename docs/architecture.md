@@ -4,7 +4,7 @@ Active Committers runs entirely on GitHub Actions and publishes a static site wi
 
 ## Pipeline
 
-The [`update rankings`](../.github/workflows/update.yml) workflow runs daily:
+The [`update rankings`](../.github/workflows/update.yml) workflow runs every hour:
 
 1. **Restore** the data from the `data` branch.
 2. **Collect** (`src/collect`):
@@ -12,9 +12,8 @@ The [`update rankings`](../.github/workflows/update.yml) workflow runs daily:
    - **Sync** (`sync.ts`): fetch contributions per week (Monday to Sunday, UTC). A new user gets all 52 weeks; a known user only gets the latest two weeks again, once a day.
 3. **Save** the data back to the `data` branch.
 4. **Render** (`src/render`) the pages, JSON and badges, and deploy them to GitHub Pages.
-5. **Continue**: when work is left and the run made progress, the workflow starts the next run.
 
-Each run has a time budget (`BUDGET_MINUTES`, 55 in the workflow), so the site is redeployed at least once an hour while a large backlog is being synced.
+A run stops as soon as the hourly rate limit is used up instead of waiting for it to reset, and the next hourly run picks up where it left off. Runs that change nothing skip saving and deploying, so once the backlog is synced most runs finish in about a minute. Each run also has a time budget (`BUDGET_MINUTES`, 55 in the workflow).
 
 ## Fetching contributions
 
@@ -22,7 +21,7 @@ Each run has a time budget (`BUDGET_MINUTES`, 55 in the workflow), so the site i
 
 Large contribution histories can make GitHub time out. `src/collect/fetch.ts` retries a failed batch with half the users, then half the weeks, and skips a single week that still fails.
 
-Batches are fetched by `CONCURRENCY` workers (4 by default). `src/github/client.ts` reads the rate limit headers and waits for the reset when few requests are left, and honours `retry-after` on secondary rate limits (HTTP 403 or 429), unless the wait would exceed the time budget.
+Batches are fetched by `CONCURRENCY` workers (4 by default). `src/github/client.ts` reads the rate limit headers and stops the run when few requests are left. On secondary rate limits (HTTP 403 or 429) it waits for `retry-after` when that's under a minute, and stops the run otherwise.
 
 ## Data
 
