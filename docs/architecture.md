@@ -22,7 +22,7 @@ Each run has a time budget (`BUDGET_MINUTES`, 55 in the workflow), so the site i
 
 Large contribution histories can make GitHub time out. `src/collect/fetch.ts` retries a failed batch with half the users, then half the weeks, and skips a single week that still fails.
 
-`src/github/client.ts` reads the rate limit headers and waits for the reset when few requests are left, unless the wait would exceed the time budget.
+Batches are fetched by `CONCURRENCY` workers (4 by default). `src/github/client.ts` reads the rate limit headers and waits for the reset when few requests are left, and honours `retry-after` on secondary rate limits (HTTP 403 or 429), unless the wait would exceed the time budget.
 
 ## Data
 

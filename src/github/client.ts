@@ -15,18 +15,20 @@ const post = async <T>(query: string, variables: Record<string, unknown>): Promi
     headers: { authorization: `bearer ${token()}`, "content-type": "application/json", "user-agent": "active-committers" },
     body: JSON.stringify({ query, variables }),
   });
-  await respectRateLimit(response.headers);
+  const limited = response.status === 403 || response.status === 429;
+  await respectRateLimit(response.headers, limited);
   if (!response.ok) throw new GraphqlError(`HTTP ${response.status}`);
   const body = (await response.json()) as { data?: T; errors?: unknown };
   if (!body.data) throw new GraphqlError(JSON.stringify(body.errors).slice(0, 300));
   return body.data;
 };
 
-const respectRateLimit = async (headers: Headers): Promise<void> => {
+const respectRateLimit = async (headers: Headers, limited: boolean): Promise<void> => {
   const remaining = Number(headers.get("x-ratelimit-remaining") ?? Infinity);
-  if (remaining > LOW_REMAINING) return;
-  const resetAt = Number(headers.get("x-ratelimit-reset")) * 1000;
-  console.log(`rate limit low (${remaining}), waiting until ${new Date(resetAt).toISOString()}`);
+  if (!limited && remaining > LOW_REMAINING) return;
+  const retryAfter = Number(headers.get("retry-after") ?? 0) * 1000;
+  const resetAt = retryAfter ? Date.now() + retryAfter : Number(headers.get("x-ratelimit-reset") ?? 0) * 1000;
+  console.log(`rate limited (remaining ${remaining}), waiting until ${new Date(resetAt).toISOString()}`);
   await sleepWithinBudget(Math.max(0, resetAt - Date.now()) + 1000);
 };
 
