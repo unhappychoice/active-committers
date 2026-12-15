@@ -45,11 +45,7 @@ Replace `japan` with your location's slug, and add `_public` or `_private` for t
 
 ## How it works
 
-1. **Discovery, weekly.** For each location, search for the 1,000 most followed users whose profile location matches it.
-2. **Sync, daily.** Contributions are stored per week (Monday to Sunday, UTC). A new user gets all 52 weeks once. After that only the latest two weeks are fetched again, which keeps daily updates small enough for GitHub's API limits.
-3. **Ranking.** Each tab sums the last 52 weeks and lists the top 256 users.
-
-Everything runs on GitHub Actions and is published with GitHub Pages. The collected data lives on the [`data`](https://github.com/unhappychoice/active-committers/tree/data) branch, which keeps a single commit.
+Once a week, each location's 1,000 most followed users are discovered from their profile location. Every day, their contributions are synced and each tab lists the top 256 over the last 52 weeks. Everything runs on GitHub Actions and is published with GitHub Pages.
 
 ## FAQ
 
@@ -65,27 +61,9 @@ Only in the All contributions tab, and only if you've turned on "Private contrib
 **How do I request a new location?**
 Open an issue or a pull request that adds it to [`src/locations.ts`](src/locations.ts).
 
-## Development
+## Contributing
 
-```sh
-npm install
-npm test
-GITHUB_TOKEN=$(gh auth token) LOCATIONS=japan CANDIDATES=30 npm run collect
-npm run render   # writes the site to ./site
-```
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `LOCATIONS` | all | Comma-separated location slugs |
-| `CANDIDATES` | `1000` | Users searched per location |
-| `BUDGET_MINUTES` | `300` | Time budget for one `collect` run |
-| `DATA_DIR` / `SITE_DIR` | `data` / `site` | Where data is read from and the site is written to |
-
-The workflow uses the `COLLECTOR_TOKEN` secret when it's set, and the workflow's `GITHUB_TOKEN` otherwise.
-
-## Credits
-
-Location search terms come from [committers.top](https://github.com/ashkulz/committers.top) (MIT License, Copyright (c) 2018 Lauri Piispanen).
+Bug reports, new locations and improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and [docs/architecture.md](docs/architecture.md) for how it works under the hood.
 
 ## License
 
