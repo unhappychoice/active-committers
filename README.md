@@ -6,7 +6,7 @@
 
 <p align="center">
   The most active GitHub users by location over the last 52 weeks.<br>
-  <strong>No yearly limits.</strong> Everyone is ranked by what they actually did.
+  <strong>Every commit counts.</strong> Everyone is ranked by what they actually did.
 </p>
 
 <p align="center">

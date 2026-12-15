@@ -18,7 +18,7 @@
   <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#e6edf3">
     <text x="80" y="340" font-size="76" font-weight="700" letter-spacing="-1">Active Committers</text>
     <text x="82" y="410" font-size="32" fill="#9198a1">The most active GitHub users by location</text>
-    <text x="82" y="458" font-size="32" fill="#39d353" font-weight="600">No yearly limits.</text>
+    <text x="82" y="458" font-size="32" fill="#39d353" font-weight="600">Every commit counts.</text>
     <text x="82" y="560" font-size="22" fill="#6e7681">unhappychoice.github.io/active-committers</text>
   </g>
 </svg>
