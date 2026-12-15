@@ -6,7 +6,9 @@ export const matchesLocation = (location: Location, text: string | null): boolea
   return weakTerms(location).some((term) => matchesTerm(term, text)) && !matchesElsewhere(location, text);
 };
 
-export const matchesTerm = (term: string, text: string): boolean => cachedPattern(term).test(text);
+export const matchesTerm = (term: string, text: string): boolean => cachedPattern(term).test(normalize(text));
+
+const normalize = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '');
 
 const isAbbreviation = (term: string): boolean => term.startsWith(',');
 const strongTerms = (location: Location): string[] => location.include.filter((term) => !isAbbreviation(term));
@@ -23,14 +25,14 @@ const matchesStrongly = (location: Location, text: string): boolean =>
 const patterns = new Map<string, RegExp>();
 
 const cachedPattern = (term: string): RegExp => {
-  const pattern = patterns.get(term) ?? termPattern(term.replace(/\+/g, ' ').trim());
+  const pattern = patterns.get(term) ?? termPattern(normalize(term.replace(/\+/g, ' ').trim()));
   patterns.set(term, pattern);
   return pattern;
 };
 
 const termPattern = (term: string): RegExp => {
   if (isAbbreviation(term)) return new RegExp(`(?:^|,|\\s)\\s*${escapeRegExp(term.slice(1).trim())}${NOT_AFTER}`, 'u');
-  const body = escapeRegExp(term).replace(/\s+/g, '\\s*');
+  const body = escapeRegExp(term).replace(/\s+/g, '[\\s-]*');
   return /[a-z]/i.test(term) ? new RegExp(`${NOT_BEFORE}${body}${NOT_AFTER}`, 'iu') : new RegExp(body, 'u');
 };
 

@@ -31,7 +31,7 @@ Each location has three tabs, all covering the last 52 weeks:
 | **Public contributions** | Commits, issues, pull requests and reviews in public repositories |
 | **All contributions** | Public contributions plus private ones, for users who show private contributions on their profile |
 
-Locations: Japan, United States, India, China, Germany, United Kingdom, France, Brazil, Canada and South Korea. More can be added in [`src/locations.ts`](src/locations.ts).
+Locations: Australia, Brazil, Canada, China, France, Germany, India, Indonesia, Italy, Japan, Mexico, Netherlands, Nigeria, Philippines, Poland, Russia, South Korea, Spain, Taiwan, Turkey, Ukraine, United Kingdom, United States and Vietnam. More can be added in [`src/locations.ts`](src/locations.ts).
 
 ## Badge
 

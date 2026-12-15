@@ -47,3 +47,15 @@ test('keeps people who list two places in both', () => {
 test('does not match an empty location', () => {
   assert.deepEqual(placesOf(null), []);
 });
+
+test('keeps New Mexico in the United States and Mexico City in Mexico', () => {
+  assert.deepEqual(placesOf('Albuquerque, New Mexico'), ['united_states']);
+  assert.deepEqual(placesOf('Mexico City'), ['mexico']);
+});
+
+test('ignores accents, dotted capitals and hyphens', () => {
+  assert.deepEqual(placesOf('İstanbul'), ['turkey']);
+  assert.deepEqual(placesOf('Saint-Petersburg'), ['russia']);
+  assert.deepEqual(placesOf('São Paulo, Brasil'), ['brazil']);
+  assert.deepEqual(placesOf('Kraków, Polska'), ['poland']);
+});
