@@ -4,7 +4,7 @@ Thanks for your interest in Active Committers! Bug reports, new locations and im
 
 ## Setup
 
-Requires Node.js 22 or later.
+Requires Node.js 22.13 or later (or 24 and later).
 
 ```sh
 npm install
