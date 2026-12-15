@@ -4,6 +4,7 @@ export const CANDIDATES_PER_LOCATION = Number(process.env.CANDIDATES ?? 1000);
 export const RANKED_PER_TAB = 256;
 export const WINDOW_WEEKS = 52;
 export const REFRESH_WEEKS = 2;
+export const RESYNC_INTERVAL_DAYS = 28;
 export const DISCOVERY_INTERVAL_DAYS = 7;
 export const WINDOWS_PER_QUERY = 60;
 export const CONCURRENCY = Number(process.env.CONCURRENCY ?? 4);

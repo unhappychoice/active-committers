@@ -1,4 +1,4 @@
-import { CONCURRENCY, REFRESH_WEEKS, WINDOWS_PER_QUERY, WINDOW_WEEKS } from '../config.js';
+import { CONCURRENCY, REFRESH_WEEKS, RESYNC_INTERVAL_DAYS, WINDOWS_PER_QUERY, WINDOW_WEEKS } from '../config.js';
 import { StopRun, hasTime } from '../budget.js';
 import { fetchWeeks, type WeekRequest, type WeekResults } from '../github/contributions.js';
 import type { Counts, Store, UserRecord } from '../types.js';
@@ -26,6 +26,9 @@ export const prune = (store: Store, now: Date): void => {
   const window = new Set(windowWeeks(now, WINDOW_WEEKS));
   store.users.forEach((user, key) => store.users.set(key, { ...user, weeks: weeksWithin(user.weeks, window) }));
 };
+
+export const isResyncDay = (login: string, now: Date): boolean =>
+  (Math.floor(now.getTime() / 86_400_000) + hash(login.toLowerCase())) % RESYNC_INTERVAL_DAYS === 0;
 
 export const pack = (requests: WeekRequest[], limit: number): WeekRequest[][] =>
   requests.reduce<WeekRequest[][]>((batches, request) => {
@@ -61,9 +64,13 @@ const work = async (run: Run): Promise<number> => {
   return synced ? 1 + (await work(run)) : 0;
 };
 
-const neededWeeks = (user: UserRecord, window: string[], recent: string[], now: Date): string[] => [
-  ...new Set([...(user.refreshedOn === today(now) ? [] : recent), ...window.filter((week) => !(week in user.weeks))]),
-];
+const neededWeeks = (user: UserRecord, window: string[], recent: string[], now: Date): string[] => {
+  const missing = window.filter((week) => !(week in user.weeks));
+  if (user.refreshedOn === today(now)) return missing;
+  return isResyncDay(user.login, now) ? window : [...new Set([...recent, ...missing])];
+};
+
+const hash = (text: string): number => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1_000_003, 7);
 
 const weeksWithin = (weeks: Record<string, Counts>, window: Set<string>): Record<string, Counts> =>
   Object.fromEntries(Object.entries(weeks).filter(([week]) => window.has(week)));
