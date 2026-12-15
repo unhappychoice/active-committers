@@ -8,7 +8,7 @@ The [`update rankings`](../.github/workflows/update.yml) workflow runs every hou
 
 1. **Check out** the `data` branch.
 2. **Collect** (`src/collect`):
-   - **Discovery** (`discover.ts`): every 7 days per location, search the 1,000 most followed users whose profile location matches the location's terms.
+   - **Discovery** (`discover.ts`): every 7 days per location, search the 1,000 most followed users whose profile location matches the location's terms. GitHub's location search is fuzzy, so `match.ts` checks each profile location again: terms must match whole words, `exclude` terms rule a location out, and a state abbreviation such as `, CA` only counts when no other location matches by a city or country name (so `Toronto, CA` stays in Canada).
    - **Sync** (`sync.ts`): fetch contributions per week (Monday to Sunday, UTC). A new user gets all 52 weeks; a known user gets the latest two weeks again once a day, and all 52 weeks once every 28 days, so contributions that land late in older weeks are picked up too. Each user's full re-sync falls on a different day, derived from the login, so the extra load is spread evenly.
 3. **Commit** the changes to the `data` branch.
 4. **Render** (`src/render`) the pages, JSON and badges, and deploy them to GitHub Pages.

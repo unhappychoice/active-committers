@@ -2,6 +2,7 @@ import { CANDIDATES_PER_LOCATION, DISCOVERY_INTERVAL_DAYS, selectedLocations } f
 import { StopRun, hasTime } from '../budget.js';
 import { searchCandidates, type Candidate } from '../github/search.js';
 import type { Location } from '../locations.js';
+import { matchesLocation } from './match.js';
 import { userKey, type Store } from '../types.js';
 import { today } from '../weeks.js';
 
@@ -30,16 +31,18 @@ const discoverLocation = (store: Store, location: Location, now: Date): Promise<
   });
 
 const searchLocation = async (store: Store, location: Location, now: Date): Promise<void> => {
-  const candidates = await searchCandidates(location, CANDIDATES_PER_LOCATION);
+  const found = await searchCandidates(location, CANDIDATES_PER_LOCATION);
+  const candidates = found.filter((candidate) => matchesLocation(location, candidate.location));
   candidates.forEach((candidate) => upsert(store, candidate));
   store.locations[location.slug] = { discoveredOn: today(now), logins: candidates.map((c) => c.login) };
-  console.log(`discovered ${candidates.length} users in ${location.slug}`);
+  console.log(`discovered ${candidates.length} users in ${location.slug} (${found.length - candidates.length} left out)`);
 };
 
 const upsert = (store: Store, candidate: Candidate): void => {
   const key = userKey(candidate.login);
   const existing = store.users.get(key);
-  store.users.set(key, { refreshedOn: null, weeks: {}, ...existing, ...candidate });
+  const { login, name, avatarUrl, followers } = candidate;
+  store.users.set(key, { refreshedOn: null, weeks: {}, ...existing, login, name, avatarUrl, followers });
 };
 
 const removeOrphans = (store: Store): void => {

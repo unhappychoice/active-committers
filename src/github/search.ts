@@ -1,7 +1,13 @@
 import type { Location } from '../locations.js';
 import { graphql } from './client.js';
 
-export type Candidate = { login: string; name: string | null; avatarUrl: string; followers: number };
+export type Candidate = {
+  login: string;
+  name: string | null;
+  location: string | null;
+  avatarUrl: string;
+  followers: number;
+};
 
 export const searchCandidates = (location: Location, limit: number): Promise<Candidate[]> =>
   collectPages(searchQuery(location), limit, null, []);
@@ -9,11 +15,17 @@ export const searchCandidates = (location: Location, limit: number): Promise<Can
 const QUERY = `query ($q: String!, $first: Int!, $after: String) {
   search(type: USER, query: $q, first: $first, after: $after) {
     pageInfo { hasNextPage endCursor }
-    nodes { ... on User { login name avatarUrl followers { totalCount } } }
+    nodes { ... on User { login name location avatarUrl followers { totalCount } } }
   }
 }`;
 
-type SearchNode = { login?: string; name: string | null; avatarUrl: string; followers: { totalCount: number } };
+type SearchNode = {
+  login?: string;
+  name: string | null;
+  location: string | null;
+  avatarUrl: string;
+  followers: { totalCount: number };
+};
 type SearchPage = { search: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: SearchNode[] } };
 
 const collectPages = async (
@@ -41,6 +53,7 @@ const isUser = (node: SearchNode): node is SearchNode & { login: string } => typ
 const toCandidate = (node: SearchNode & { login: string }): Candidate => ({
   login: node.login,
   name: node.name,
+  location: node.location,
   avatarUrl: node.avatarUrl,
   followers: node.followers.totalCount,
 });
