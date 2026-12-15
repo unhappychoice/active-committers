@@ -1,5 +1,5 @@
 import { CANDIDATES_PER_LOCATION, DISCOVERY_INTERVAL_DAYS, selectedLocations } from "../config.js";
-import { BudgetExceeded, hasTime } from "../budget.js";
+import { StopRun, hasTime } from "../budget.js";
 import { searchCandidates, type Candidate } from "../github/search.js";
 import type { Location } from "../locations.js";
 import { userKey, type Store } from "../types.js";
@@ -22,7 +22,7 @@ const staleLocations = (store: Store, now: Date): Location[] =>
 
 const discoverLocation = (store: Store, location: Location, now: Date): Promise<void> =>
   searchLocation(store, location, now).catch((error: unknown) => {
-    if (error instanceof BudgetExceeded) throw error;
+    if (error instanceof StopRun) throw error;
     console.warn(`discovery failed for ${location.slug}: ${error instanceof Error ? error.message : error}`);
   });
 

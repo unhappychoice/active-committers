@@ -1,4 +1,4 @@
-import { BudgetExceeded } from "../budget.js";
+import { StopRun } from "../budget.js";
 import type { Store } from "../types.js";
 import { discover } from "./discover.js";
 import { prune, sync, workPlan } from "./sync.js";
@@ -16,7 +16,7 @@ export const collect = async (store: Store, now: Date): Promise<CollectResult> =
 
 const withinBudget = (run: () => Promise<number>): Promise<number> =>
   run().catch((error: unknown) => {
-    if (!(error instanceof BudgetExceeded)) throw error;
+    if (!(error instanceof StopRun)) throw error;
     console.log(error.message);
     return 0;
   });

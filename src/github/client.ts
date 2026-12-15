@@ -1,8 +1,9 @@
-import { sleep, sleepWithinBudget } from "../budget.js";
+import { StopRun, sleep, sleepWithinBudget } from "../budget.js";
 
 const ENDPOINT = "https://api.github.com/graphql";
 const RETRIES = 3;
 const LOW_REMAINING = 20;
+const MAX_WAIT_MS = 60_000;
 
 export class GraphqlError extends Error {}
 
@@ -26,10 +27,15 @@ const post = async <T>(query: string, variables: Record<string, unknown>): Promi
 const respectRateLimit = async (headers: Headers, limited: boolean): Promise<void> => {
   const remaining = Number(headers.get("x-ratelimit-remaining") ?? Infinity);
   if (!limited && remaining > LOW_REMAINING) return;
+  const wait = waitTime(headers);
+  if (wait > MAX_WAIT_MS) throw new StopRun(`rate limit used up (remaining ${remaining}), stopping until it resets`);
+  console.log(`rate limited, waiting ${Math.round(wait / 1000)}s`);
+  await sleepWithinBudget(wait);
+};
+
+const waitTime = (headers: Headers): number => {
   const retryAfter = Number(headers.get("retry-after") ?? 0) * 1000;
-  const resetAt = retryAfter ? Date.now() + retryAfter : Number(headers.get("x-ratelimit-reset") ?? 0) * 1000;
-  console.log(`rate limited (remaining ${remaining}), waiting until ${new Date(resetAt).toISOString()}`);
-  await sleepWithinBudget(Math.max(0, resetAt - Date.now()) + 1000);
+  return retryAfter || Math.max(0, Number(headers.get("x-ratelimit-reset") ?? 0) * 1000 - Date.now()) + 1000;
 };
 
 const withRetry = <T>(run: () => Promise<T>, attempts: number): Promise<T> =>
