@@ -1,9 +1,9 @@
-import { CONCURRENCY, REFRESH_WEEKS, WINDOWS_PER_QUERY, WINDOW_WEEKS } from "../config.js";
-import { StopRun, hasTime } from "../budget.js";
-import type { WeekRequest, WeekResults } from "../github/contributions.js";
-import type { Store } from "../types.js";
-import { today, windowWeeks } from "../weeks.js";
-import { fetchAdaptive } from "./fetch.js";
+import { CONCURRENCY, REFRESH_WEEKS, WINDOWS_PER_QUERY, WINDOW_WEEKS } from '../config.js';
+import { StopRun, hasTime } from '../budget.js';
+import type { WeekRequest, WeekResults } from '../github/contributions.js';
+import type { Counts, Store, UserRecord } from '../types.js';
+import { today, windowWeeks } from '../weeks.js';
+import { fetchAdaptive } from './fetch.js';
 
 export const sync = async (store: Store, now: Date): Promise<number> => {
   const batches = pack(workPlan(store, now), WINDOWS_PER_QUERY);
@@ -35,20 +35,22 @@ export const workPlan = (store: Store, now: Date): WeekRequest[] => {
   const window = windowWeeks(now, WINDOW_WEEKS);
   const recent = window.slice(0, REFRESH_WEEKS);
   return [...store.users.values()]
-    .map((user) => ({
-      login: user.login,
-      weeks: [...new Set([...(user.refreshedOn === today(now) ? [] : recent), ...window.filter((week) => !(week in user.weeks))])],
-    }))
+    .map((user) => ({ login: user.login, weeks: neededWeeks(user, window, recent, now) }))
     .filter((request) => request.weeks.length > 0)
     .sort((a, b) => a.weeks.length - b.weeks.length);
 };
 
 export const prune = (store: Store, now: Date): void => {
   const window = new Set(windowWeeks(now, WINDOW_WEEKS));
-  store.users.forEach((user, key) =>
-    store.users.set(key, { ...user, weeks: Object.fromEntries(Object.entries(user.weeks).filter(([week]) => window.has(week))) }),
-  );
+  store.users.forEach((user, key) => store.users.set(key, { ...user, weeks: weeksWithin(user.weeks, window) }));
 };
+
+const neededWeeks = (user: UserRecord, window: string[], recent: string[], now: Date): string[] => [
+  ...new Set([...(user.refreshedOn === today(now) ? [] : recent), ...window.filter((week) => !(week in user.weeks))]),
+];
+
+const weeksWithin = (weeks: Record<string, Counts>, window: Set<string>): Record<string, Counts> =>
+  Object.fromEntries(Object.entries(weeks).filter(([week]) => window.has(week)));
 
 const syncBatch = async (store: Store, batch: WeekRequest[], now: Date, progress: string): Promise<void> => {
   apply(store, await fetchAdaptive(batch, now), now);

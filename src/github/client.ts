@@ -1,6 +1,6 @@
-import { StopRun, sleep, sleepWithinBudget } from "../budget.js";
+import { StopRun, sleep, sleepWithinBudget } from '../budget.js';
 
-const ENDPOINT = "https://api.github.com/graphql";
+const ENDPOINT = 'https://api.github.com/graphql';
 const RETRIES = 3;
 const LOW_REMAINING = 20;
 const MAX_WAIT_MS = 60_000;
@@ -12,8 +12,8 @@ export const graphql = <T>(query: string, variables: Record<string, unknown> = {
 
 const post = async <T>(query: string, variables: Record<string, unknown>): Promise<T> => {
   const response = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: { authorization: `bearer ${token()}`, "content-type": "application/json", "user-agent": "active-committers" },
+    method: 'POST',
+    headers: { authorization: `bearer ${token()}`, 'content-type': 'application/json', 'user-agent': 'active-committers' },
     body: JSON.stringify({ query, variables }),
   });
   const limited = response.status === 403 || response.status === 429;
@@ -25,7 +25,7 @@ const post = async <T>(query: string, variables: Record<string, unknown>): Promi
 };
 
 const respectRateLimit = async (headers: Headers, limited: boolean): Promise<void> => {
-  const remaining = Number(headers.get("x-ratelimit-remaining") ?? Infinity);
+  const remaining = Number(headers.get('x-ratelimit-remaining') ?? Infinity);
   if (!limited && remaining > LOW_REMAINING) return;
   const wait = waitTime(headers);
   if (wait > MAX_WAIT_MS) throw new StopRun(`rate limit used up (remaining ${remaining}), stopping until it resets`);
@@ -34,8 +34,8 @@ const respectRateLimit = async (headers: Headers, limited: boolean): Promise<voi
 };
 
 const waitTime = (headers: Headers): number => {
-  const retryAfter = Number(headers.get("retry-after") ?? 0) * 1000;
-  return retryAfter || Math.max(0, Number(headers.get("x-ratelimit-reset") ?? 0) * 1000 - Date.now()) + 1000;
+  const retryAfter = Number(headers.get('retry-after') ?? 0) * 1000;
+  return retryAfter || Math.max(0, Number(headers.get('x-ratelimit-reset') ?? 0) * 1000 - Date.now()) + 1000;
 };
 
 const withRetry = <T>(run: () => Promise<T>, attempts: number): Promise<T> =>
@@ -47,6 +47,6 @@ const withRetry = <T>(run: () => Promise<T>, attempts: number): Promise<T> =>
 
 const token = (): string => {
   const value = process.env.GITHUB_TOKEN;
-  if (!value) throw new Error("GITHUB_TOKEN is not set");
+  if (!value) throw new Error('GITHUB_TOKEN is not set');
   return value;
 };

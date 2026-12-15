@@ -1,4 +1,4 @@
-import { BUDGET_MINUTES } from "./config.js";
+import { BUDGET_MINUTES } from './config.js';
 
 export class StopRun extends Error {}
 

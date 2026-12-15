@@ -1,11 +1,11 @@
-const LABEL = "active committers";
+const LABEL = 'active committers';
 const CHAR_WIDTH = 6.6;
 const PADDING = 10;
 
 export const badgeSvg = (location: string, tabLabel: string, rank: number | null): string => {
-  const message = `${location} ${rank ? `#${rank}` : "unranked"} (${tabLabel.toLowerCase()})`;
+  const message = `${location} ${rank ? `#${rank}` : 'unranked'} (${tabLabel.toLowerCase()})`;
   const [left, right] = [textWidth(LABEL), textWidth(message)];
-  const color = rank ? "#2f855a" : "#718096";
+  const color = rank ? '#2f855a' : '#718096';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${left + right}" height="20" role="img" aria-label="${LABEL}: ${message}">
 <title>${LABEL}: ${message}</title>
 <rect width="${left}" height="20" fill="#2d3748"/><rect x="${left}" width="${right}" height="20" fill="${color}"/>

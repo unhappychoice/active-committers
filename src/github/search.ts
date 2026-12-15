@@ -1,5 +1,5 @@
-import type { Location } from "../locations.js";
-import { graphql } from "./client.js";
+import type { Location } from '../locations.js';
+import { graphql } from './client.js';
 
 export type Candidate = { login: string; name: string | null; avatarUrl: string; followers: number };
 
@@ -16,7 +16,12 @@ const QUERY = `query ($q: String!, $first: Int!, $after: String) {
 type SearchNode = { login?: string; name: string | null; avatarUrl: string; followers: { totalCount: number } };
 type SearchPage = { search: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: SearchNode[] } };
 
-const collectPages = async (q: string, limit: number, after: string | null, found: Candidate[]): Promise<Candidate[]> => {
+const collectPages = async (
+  q: string,
+  limit: number,
+  after: string | null,
+  found: Candidate[],
+): Promise<Candidate[]> => {
   const first = Math.min(100, limit - found.length);
   if (first <= 0) return found;
   const { search } = await graphql<SearchPage>(QUERY, { q, first, after });
@@ -27,11 +32,11 @@ const collectPages = async (q: string, limit: number, after: string | null, foun
 };
 
 const searchQuery = (location: Location): string =>
-  [...location.include.map((term) => `location:${quoted(term.replace(/\+/g, " "))}`), "sort:followers-desc"].join(" ");
+  [...location.include.map((term) => `location:${quoted(term.replace(/\+/g, ' '))}`), 'sort:followers-desc'].join(' ');
 
 const quoted = (term: string): string => (/[\s,]/.test(term) ? `"${term}"` : term);
 
-const isUser = (node: SearchNode): node is SearchNode & { login: string } => typeof node.login === "string";
+const isUser = (node: SearchNode): node is SearchNode & { login: string } => typeof node.login === 'string';
 
 const toCandidate = (node: SearchNode & { login: string }): Candidate => ({
   login: node.login,

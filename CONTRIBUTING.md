@@ -4,7 +4,7 @@ Thanks for your interest in Active Committers! Bug reports, new locations and im
 
 ## Setup
 
-Requires Node.js 22 or later.
+Requires Node.js 22.13 or later (or 24 and later).
 
 ```sh
 npm install
@@ -48,5 +48,5 @@ The location shows up after the next run has discovered its users and synced the
 ## Pull requests
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages and pull request titles (`feat: ...`, `fix: ...`, `docs: ...`).
-- Run `npm test` before opening a pull request.
+- Run `npm run lint` and `npm test` before opening a pull request. `npm run lint:fix` fixes most style issues.
 - See [docs/architecture.md](docs/architecture.md) for how collection, ranking and rendering fit together.

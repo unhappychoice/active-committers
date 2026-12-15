@@ -1,5 +1,5 @@
-import { SITE_URL } from "../config.js";
-import { STYLE } from "./style.js";
+import { SITE_URL } from '../config.js';
+import { STYLE } from './style.js';
 
 export type PageHead = { title: string; description: string; path: string };
 
@@ -14,21 +14,21 @@ ${body}
 `;
 
 export const escape = (text: string): string =>
-  text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
+  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
 
 const headTags = ({ title, description, path }: PageHead): string =>
   [
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}">`,
-    `<link rel="icon" href="logo.svg" type="image/svg+xml">`,
-    `<link rel="apple-touch-icon" href="apple-touch-icon.png">`,
+    '<link rel="icon" href="logo.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
     `<link rel="canonical" href="${SITE_URL}/${path}">`,
-    `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="Active Committers">`,
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="Active Committers">',
     `<meta property="og:title" content="${escape(title)}">`,
     `<meta property="og:description" content="${escape(description)}">`,
     `<meta property="og:url" content="${SITE_URL}/${path}">`,
     `<meta property="og:image" content="${SITE_URL}/og.png">`,
-    `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="theme-color" content="#0d1117">`,
-  ].join("\n");
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="theme-color" content="#0d1117">',
+  ].join('\n');
