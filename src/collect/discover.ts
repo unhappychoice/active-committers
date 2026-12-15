@@ -3,7 +3,7 @@ import { StopRun, hasTime } from '../budget.js';
 import { searchCandidates, type Candidate } from '../github/search.js';
 import type { Location } from '../locations.js';
 import { matchesLocation } from './match.js';
-import { userKey, type Store } from '../types.js';
+import { userKey, type LocationRecord, type Store } from '../types.js';
 import { today } from '../weeks.js';
 
 export const discover = async (store: Store, now: Date): Promise<number> => {
@@ -34,9 +34,14 @@ const searchLocation = async (store: Store, location: Location, now: Date): Prom
   const found = await searchCandidates(location, CANDIDATES_PER_LOCATION);
   const candidates = found.filter((candidate) => matchesLocation(location, candidate.location));
   candidates.forEach((candidate) => upsert(store, candidate));
-  store.locations[location.slug] = { discoveredOn: today(now), logins: candidates.map((c) => c.login) };
+  const logins = candidates.map((c) => c.login);
+  const seen = seenLogins(store.locations[location.slug], logins);
+  store.locations[location.slug] = { discoveredOn: today(now), logins, seen };
   console.log(`discovered ${candidates.length} users in ${location.slug} (${found.length - candidates.length} left out)`);
 };
+
+const seenLogins = (previous: LocationRecord | undefined, logins: string[]): string[] =>
+  [...new Set([...(previous?.seen ?? []), ...(previous?.logins ?? []), ...logins])].sort((a, b) => a.localeCompare(b));
 
 const upsert = (store: Store, candidate: Candidate): void => {
   const key = userKey(candidate.login);

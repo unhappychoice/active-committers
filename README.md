@@ -41,7 +41,9 @@ Show your rank on your profile README:
 [![Active Committers](https://unhappychoice.github.io/active-committers/badges/japan/YOUR_LOGIN.svg)](https://unhappychoice.github.io/active-committers/japan.html#YOUR_LOGIN)
 ```
 
-Replace `japan` with your location's slug, and add `_public` or `_private` for the other tabs (for example `japan_private`). Users who are tracked but outside the top 256 get an "unranked" badge.
+Replace `japan` with your location's slug, and add `_public` or `_private` for the other tabs (for example `japan_private`).
+
+Badges exist for everyone who has been discovered in a location, so check that your login appears on its page first. Users outside the top 256, or no longer among the location's most followed users, get an "unranked" badge instead of a broken image.
 
 ## How it works
 

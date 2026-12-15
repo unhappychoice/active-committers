@@ -17,7 +17,7 @@ export type UserRecord = {
   weeks: Record<string, Counts>;
 };
 
-export type LocationRecord = { discoveredOn: string; logins: string[] };
+export type LocationRecord = { discoveredOn: string; logins: string[]; seen?: string[] };
 
 export type Store = {
   users: Map<string, UserRecord>;

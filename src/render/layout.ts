@@ -1,7 +1,7 @@
 import { SITE_URL } from '../config.js';
 import { STYLE } from './style.js';
 
-export type PageHead = { title: string; description: string; path: string };
+export type PageHead = { title: string; description: string; path: string; absolute?: boolean };
 
 export const layout = (head: PageHead, body: string): string => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,8 +16,9 @@ ${body}
 export const escape = (text: string): string =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
 
-const headTags = ({ title, description, path }: PageHead): string =>
+const headTags = ({ title, description, path, absolute }: PageHead): string =>
   [
+    ...(absolute ? [`<base href="${SITE_URL}/">`] : []),
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}">`,
     '<link rel="icon" href="logo.svg" type="image/svg+xml">',

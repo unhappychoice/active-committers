@@ -31,6 +31,14 @@ export const rankingPage = (location: Location, tab: Tab, ranked: Ranked[], meta
 ${footer(meta)}`,
   );
 
+export const notFoundPage = (): string =>
+  layout(
+    { title: 'Not found · Active Committers', description: TAGLINE, path: '404.html', absolute: true },
+    `<h2>Page not found</h2>
+<p class="lead">This page doesn't exist. Badges are only available for users listed on a location's page:
+check that your login appears there, or pick a location from the <a href="index.html">list</a>.</p>`,
+  );
+
 const tabLink = (location: Location, tab: Tab, active: boolean): string =>
   `<a href="${location.slug}${tab.suffix}.html"${active ? ' class="active"' : ''}>${escape(tab.label)}</a>`;
 
