@@ -53,7 +53,7 @@ Once a week, each location's 1,000 most followed users are discovered from their
 Your profile needs a location that matches one of the supported locations, and you need to be among its 1,000 most followed users. New users show up after the next weekly discovery and a full sync.
 
 **Why is my count different from my GitHub profile?**
-The rankings use whole weeks in UTC, while your profile uses your own time zone and a rolling year.
+The rankings use whole weeks in UTC, while your profile uses your own time zone and a rolling year. Contributions that land late in an older week (for example, commits pushed long after they were made) are picked up within 28 days.
 
 **Are private contributions included?**
 Only in the All contributions tab, and only if you've turned on "Private contributions" on your GitHub profile.

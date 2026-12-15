@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { WeekRequest, WeekResults } from '../github/contributions.js';
 import type { Store, UserRecord } from '../types.js';
 import { windowWeeks } from '../weeks.js';
-import { pack, sync, workPlan } from './sync.js';
+import { isResyncDay, pack, sync, workPlan } from './sync.js';
 
 const now = new Date('2026-12-16T10:00:00Z');
 const window = windowWeeks(now, 52);
@@ -50,4 +50,18 @@ test('sync stores fetched weeks and removes users GitHub no longer returns', asy
   assert.deepEqual([...store.users.keys()], ['kept']);
   assert.deepEqual(store.users.get('kept')?.weeks[window[0]], [7, 8, 9]);
   assert.equal(store.users.get('kept')?.refreshedOn, '2026-12-16');
+});
+
+test('isResyncDay picks exactly one day in every 28 for each user', () => {
+  const days = Array.from({ length: 28 }, (_, i) => new Date(now.getTime() + i * 86_400_000));
+  ['octocat', 'unhappychoice', 'matz'].forEach((login) =>
+    assert.equal(days.filter((day) => isResyncDay(login, day)).length, 1),
+  );
+});
+
+test('workPlan asks for the whole window on a user\'s resync day', () => {
+  const day = Array.from({ length: 28 }, (_, i) => new Date(now.getTime() + i * 86_400_000))
+    .find((d) => isResyncDay('known', d)) ?? now;
+  const days = windowWeeks(day, 52);
+  assert.equal(workPlan(storeOf([user('known', days, '2000-01-01')]), day)[0].weeks.length, 52);
 });
