@@ -1,34 +1,16 @@
 import { CONCURRENCY, REFRESH_WEEKS, WINDOWS_PER_QUERY, WINDOW_WEEKS } from '../config.js';
 import { StopRun, hasTime } from '../budget.js';
-import type { WeekRequest, WeekResults } from '../github/contributions.js';
+import { fetchWeeks, type WeekRequest, type WeekResults } from '../github/contributions.js';
 import type { Counts, Store, UserRecord } from '../types.js';
 import { today, windowWeeks } from '../weeks.js';
-import { fetchAdaptive } from './fetch.js';
+import { fetchAdaptive, type Fetcher } from './fetch.js';
 
-export const sync = async (store: Store, now: Date): Promise<number> => {
+export const sync = async (store: Store, now: Date, fetcher: Fetcher = fetchWeeks): Promise<number> => {
   const batches = pack(workPlan(store, now), WINDOWS_PER_QUERY);
-  const queue = { entries: batches.entries(), stopped: false, total: batches.length };
+  const run: Run = { store, now, fetcher, entries: batches.entries(), stopped: false, total: batches.length };
   console.log(`syncing ${batches.length} batches with ${CONCURRENCY} workers`);
-  const done = await Promise.all(Array.from({ length: CONCURRENCY }, () => work(store, queue, now)));
+  const done = await Promise.all(Array.from({ length: CONCURRENCY }, () => work(run)));
   return done.reduce((sum, count) => sum + count, 0);
-};
-
-type Queue = { entries: IterableIterator<[number, WeekRequest[]]>; stopped: boolean; total: number };
-
-const work = async (store: Store, queue: Queue, now: Date): Promise<number> => {
-  const next = queue.entries.next();
-  if (next.done || queue.stopped || !hasTime()) return 0;
-  const [i, batch] = next.value;
-  const synced = await syncBatch(store, batch, now, `${i + 1}/${queue.total}`).then(
-    () => true,
-    (error: unknown) => {
-      if (!(error instanceof StopRun)) throw error;
-      queue.stopped = true;
-      console.log(error.message);
-      return false;
-    },
-  );
-  return synced ? 1 + (await work(store, queue, now)) : 0;
 };
 
 export const workPlan = (store: Store, now: Date): WeekRequest[] => {
@@ -45,6 +27,40 @@ export const prune = (store: Store, now: Date): void => {
   store.users.forEach((user, key) => store.users.set(key, { ...user, weeks: weeksWithin(user.weeks, window) }));
 };
 
+export const pack = (requests: WeekRequest[], limit: number): WeekRequest[][] =>
+  requests.reduce<WeekRequest[][]>((batches, request) => {
+    const last = batches.at(-1);
+    const size = last?.reduce((sum, r) => sum + r.weeks.length, 0) ?? Infinity;
+    if (last && size + request.weeks.length <= limit) last.push(request);
+    else batches.push([request]);
+    return batches;
+  }, []);
+
+type Run = {
+  store: Store;
+  now: Date;
+  fetcher: Fetcher;
+  entries: IterableIterator<[number, WeekRequest[]]>;
+  stopped: boolean;
+  total: number;
+};
+
+const work = async (run: Run): Promise<number> => {
+  const next = run.entries.next();
+  if (next.done || run.stopped || !hasTime()) return 0;
+  const [i, batch] = next.value;
+  const synced = await syncBatch(run, batch, `${i + 1}/${run.total}`).then(
+    () => true,
+    (error: unknown) => {
+      if (!(error instanceof StopRun)) throw error;
+      run.stopped = true;
+      console.log(error.message);
+      return false;
+    },
+  );
+  return synced ? 1 + (await work(run)) : 0;
+};
+
 const neededWeeks = (user: UserRecord, window: string[], recent: string[], now: Date): string[] => [
   ...new Set([...(user.refreshedOn === today(now) ? [] : recent), ...window.filter((week) => !(week in user.weeks))]),
 ];
@@ -52,8 +68,8 @@ const neededWeeks = (user: UserRecord, window: string[], recent: string[], now: 
 const weeksWithin = (weeks: Record<string, Counts>, window: Set<string>): Record<string, Counts> =>
   Object.fromEntries(Object.entries(weeks).filter(([week]) => window.has(week)));
 
-const syncBatch = async (store: Store, batch: WeekRequest[], now: Date, progress: string): Promise<void> => {
-  apply(store, await fetchAdaptive(batch, now), now);
+const syncBatch = async (run: Run, batch: WeekRequest[], progress: string): Promise<void> => {
+  apply(run.store, await fetchAdaptive(batch, run.now, run.fetcher), run.now);
   console.log(`synced batch ${progress} (${batch.length} users)`);
 };
 
@@ -64,12 +80,3 @@ const apply = (store: Store, results: WeekResults, now: Date): void =>
     if (weeks === null) return void store.users.delete(key);
     store.users.set(key, { ...user, weeks: { ...user.weeks, ...weeks }, refreshedOn: today(now) });
   });
-
-const pack = (requests: WeekRequest[], limit: number): WeekRequest[][] =>
-  requests.reduce<WeekRequest[][]>((batches, request) => {
-    const last = batches.at(-1);
-    const size = last?.reduce((sum, r) => sum + r.weeks.length, 0) ?? Infinity;
-    if (last && size + request.weeks.length <= limit) last.push(request);
-    else batches.push([request]);
-    return batches;
-  }, []);

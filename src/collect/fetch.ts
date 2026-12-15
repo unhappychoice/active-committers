@@ -1,23 +1,29 @@
 import { StopRun } from '../budget.js';
 import { fetchWeeks, type WeekRequest, type WeekResults } from '../github/contributions.js';
 
-export const fetchAdaptive = (requests: WeekRequest[], now: Date): Promise<WeekResults> =>
-  fetchWeeks(requests, now).catch((error: unknown) => {
+export type Fetcher = (requests: WeekRequest[], now: Date) => Promise<WeekResults>;
+
+export const fetchAdaptive = (
+  requests: WeekRequest[],
+  now: Date,
+  fetcher: Fetcher = fetchWeeks,
+): Promise<WeekResults> =>
+  fetcher(requests, now).catch((error: unknown) => {
     if (error instanceof StopRun) throw error;
-    return splitAndFetch(requests, now, error);
+    return splitAndFetch(requests, now, fetcher, error);
   });
 
-const splitAndFetch = (requests: WeekRequest[], now: Date, error: unknown): Promise<WeekResults> => {
-  if (requests.length > 1) return fetchHalves(halves(requests), now);
+const splitAndFetch = (requests: WeekRequest[], now: Date, fetcher: Fetcher, error: unknown): Promise<WeekResults> => {
+  if (requests.length > 1) return fetchHalves(halves(requests), now, fetcher);
   const [only] = requests;
-  if (only.weeks.length > 1) return fetchHalves(halves(only.weeks).map((weeks) => [{ ...only, weeks }]), now);
+  if (only.weeks.length > 1) return fetchHalves(halves(only.weeks).map((weeks) => [{ ...only, weeks }]), now, fetcher);
   console.warn(`skipping ${only.login} ${only.weeks[0]}: ${error instanceof Error ? error.message : error}`);
   return Promise.resolve(new Map());
 };
 
-const fetchHalves = async (parts: WeekRequest[][], now: Date): Promise<WeekResults> => {
-  const first = await fetchAdaptive(parts[0], now);
-  const second = await fetchAdaptive(parts[1], now);
+const fetchHalves = async (parts: WeekRequest[][], now: Date, fetcher: Fetcher): Promise<WeekResults> => {
+  const first = await fetchAdaptive(parts[0], now, fetcher);
+  const second = await fetchAdaptive(parts[1], now, fetcher);
   return merge(first, second);
 };
 
