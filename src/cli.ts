@@ -1,7 +1,7 @@
 import { appendFile } from 'node:fs/promises';
 import { collect } from './collect/index.js';
 import { renderSite } from './render/site.js';
-import { loadStore, saveStore } from './store.js';
+import { loadStore, saveStore } from './store/index.js';
 import type { Store } from './types.js';
 
 const COMMANDS: Record<string, (store: Store, now: Date) => Promise<void>> = {

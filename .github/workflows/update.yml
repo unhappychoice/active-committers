@@ -22,12 +22,14 @@ jobs:
       changed: ${{ steps.collect.outputs.changed }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: restore the data branch
+      - name: check out the data branch
+        env:
+          DATA_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
-          mkdir -p data
           if git ls-remote --exit-code origin refs/heads/data > /dev/null; then
-            git fetch -q --depth 1 origin data
-            git archive FETCH_HEAD | tar -x -C data
+            git clone -q --depth 1 --branch data "$DATA_URL" data
+          else
+            git init -q -b data data && git -C data remote add origin "$DATA_URL"
           fi
       - uses: actions/setup-node@v7.2.0
         with:
@@ -41,17 +43,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.COLLECTOR_TOKEN || github.token }}
           BUDGET_MINUTES: 55
         run: node dist/cli.js collect
-      - name: save the data branch
+      - name: commit to the data branch
         if: ${{ !cancelled() && steps.collect.outputs.changed == 'true' }}
         working-directory: data
-        env:
-          PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
-          git init -q -b data
           git add -A
+          if git diff --cached --quiet; then exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "chore: update data"
-          git push -q -f "$PUSH_URL" data
+            commit -q -m "chore: update data for $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin HEAD:data
       - name: render the site
         if: ${{ steps.collect.outputs.changed == 'true' }}
         run: node dist/cli.js render
