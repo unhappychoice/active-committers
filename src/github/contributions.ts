@@ -1,6 +1,6 @@
-import { userKey, type Counts } from "../types.js";
-import { weekRange } from "../weeks.js";
-import { graphql } from "./client.js";
+import { userKey, type Counts } from '../types.js';
+import { weekRange } from '../weeks.js';
+import { graphql } from './client.js';
 
 export type WeekRequest = { login: string; weeks: string[] };
 export type WeekResults = Map<string, Record<string, Counts> | null>;
@@ -20,10 +20,10 @@ const FRAGMENT = `fragment C on ContributionsCollection {
 }`;
 
 const buildQuery = (requests: WeekRequest[], now: Date): string =>
-  `{\n${requests.map((request, i) => userField(request, i, now)).join("\n")}\n}\n${FRAGMENT}`;
+  `{\n${requests.map((request, i) => userField(request, i, now)).join('\n')}\n}\n${FRAGMENT}`;
 
 const userField = ({ login, weeks }: WeekRequest, i: number, now: Date): string =>
-  `u${i}: user(login: ${JSON.stringify(login)}) { ${weeks.map((week, j) => weekField(week, j, now)).join(" ")} }`;
+  `u${i}: user(login: ${JSON.stringify(login)}) { ${weeks.map((week, j) => weekField(week, j, now)).join(' ')} }`;
 
 const weekField = (week: string, j: number, now: Date): string => {
   const { from, to } = weekRange(week, now);

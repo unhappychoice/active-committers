@@ -1,18 +1,21 @@
-import { CANDIDATES_PER_LOCATION, DISCOVERY_INTERVAL_DAYS, selectedLocations } from "../config.js";
-import { StopRun, hasTime } from "../budget.js";
-import { searchCandidates, type Candidate } from "../github/search.js";
-import type { Location } from "../locations.js";
-import { userKey, type Store } from "../types.js";
-import { today } from "../weeks.js";
+import { CANDIDATES_PER_LOCATION, DISCOVERY_INTERVAL_DAYS, selectedLocations } from '../config.js';
+import { StopRun, hasTime } from '../budget.js';
+import { searchCandidates, type Candidate } from '../github/search.js';
+import type { Location } from '../locations.js';
+import { userKey, type Store } from '../types.js';
+import { today } from '../weeks.js';
 
 export const discover = async (store: Store, now: Date): Promise<number> => {
   const discovered = await staleLocations(store, now).reduce(
-    (chain, location) => chain.then((done) => (hasTime() ? discoverLocation(store, location, now).then(() => done + 1) : done)),
+    (chain, location) => chain.then((done) => discoverIfTime(store, location, now, done)),
     Promise.resolve(0),
   );
   removeOrphans(store);
   return discovered;
 };
+
+const discoverIfTime = (store: Store, location: Location, now: Date, done: number): Promise<number> =>
+  hasTime() ? discoverLocation(store, location, now).then(() => done + 1) : Promise.resolve(done);
 
 const staleLocations = (store: Store, now: Date): Location[] =>
   selectedLocations().filter((location) => {

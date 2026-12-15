@@ -1,14 +1,14 @@
-import { appendFile } from "node:fs/promises";
-import { collect } from "./collect/index.js";
-import { renderSite } from "./render/site.js";
-import { loadStore, saveStore } from "./store.js";
-import type { Store } from "./types.js";
+import { appendFile } from 'node:fs/promises';
+import { collect } from './collect/index.js';
+import { renderSite } from './render/site.js';
+import { loadStore, saveStore } from './store.js';
+import type { Store } from './types.js';
 
 const COMMANDS: Record<string, (store: Store, now: Date) => Promise<void>> = {
   collect: async (store, now) => {
     const result = await collect(store, now).finally(() => saveStore(store));
     console.log(`progressed ${result.progressed}, remaining ${result.remaining}`);
-    await setOutput("changed", String(result.progressed > 0));
+    await setOutput('changed', String(result.progressed > 0));
   },
   render: (store, now) => renderSite(store, now),
 };
@@ -18,8 +18,8 @@ const setOutput = async (name: string, value: string): Promise<void> => {
 };
 
 const main = async (): Promise<void> => {
-  const command = COMMANDS[process.argv[2] ?? ""];
-  if (!command) throw new Error(`usage: cli.js <${Object.keys(COMMANDS).join("|")}>`);
+  const command = COMMANDS[process.argv[2] ?? ''];
+  if (!command) throw new Error(`usage: cli.js <${Object.keys(COMMANDS).join('|')}>`);
   await command(await loadStore(), new Date());
 };
 

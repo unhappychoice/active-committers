@@ -8,11 +8,17 @@
     "build": "tsc",
     "collect": "node dist/cli.js collect",
     "render": "node dist/cli.js render",
-    "test": "npm run build && node --test 'dist/**/*.test.js'"
+    "test": "npm run build && node --test 'dist/**/*.test.js'",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^26.6.6",
-    "typescript": "^7.0.2"
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   },
   "engines": {
     "node": ">=22"

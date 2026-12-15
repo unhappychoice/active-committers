@@ -1,7 +1,7 @@
-import { StopRun } from "../budget.js";
-import type { Store } from "../types.js";
-import { discover } from "./discover.js";
-import { prune, sync, workPlan } from "./sync.js";
+import { StopRun } from '../budget.js';
+import type { Store } from '../types.js';
+import { discover } from './discover.js';
+import { prune, sync, workPlan } from './sync.js';
 
 export type CollectResult = { progressed: number; remaining: number };
 
