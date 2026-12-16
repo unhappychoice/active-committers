@@ -2,7 +2,7 @@ name: update rankings
 
 on:
   schedule:
-    - cron: "23 * * * *" # hourly: each run uses up the hourly rate limit, then stops
+    - cron: "17 * * * *" # hourly: each run uses up the hourly rate limit, then stops
   workflow_dispatch:
 
 concurrency:
