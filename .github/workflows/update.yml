@@ -81,7 +81,7 @@ jobs:
 
   next:
     needs: update
-    if: ${{ !cancelled() && needs.update.outputs.remaining != '' && needs.update.outputs.remaining != '0' }}
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.update.outputs.remaining != '0' }}
     runs-on: ubuntu-24.04
     steps:
       - name: queue the next run while users remain unsynced
