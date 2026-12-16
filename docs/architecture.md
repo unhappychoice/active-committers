@@ -13,7 +13,7 @@ The [`update rankings`](../.github/workflows/update.yml) workflow runs every hou
 3. **Commit** the changes to the `data` branch.
 4. **Render** (`src/render`) the pages, JSON and badges, and deploy them to GitHub Pages.
 
-A run stops as soon as the hourly rate limit is used up instead of waiting for it to reset, and the next hourly run picks up where it left off. Runs that change nothing skip saving and deploying, so once the backlog is synced most runs finish in about a minute. Each run also has a time budget (`BUDGET_MINUTES`, 55 in the workflow).
+A run stops as soon as the hourly rate limit is used up instead of waiting for it to reset, and the next run picks up where it left off. While users remain unsynced, each run queues the next one itself, so the backlog does not depend on the hourly schedule; a queued run that finds the rate limit used up waits for it to reset before starting. Runs that change nothing skip saving and deploying, so once the backlog is synced most runs finish in about a minute. Each run also has a time budget (`BUDGET_MINUTES`, 55 in the workflow).
 
 ## Fetching contributions
 

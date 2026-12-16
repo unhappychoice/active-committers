@@ -9,6 +9,7 @@ const COMMANDS: Record<string, (store: Store, now: Date) => Promise<void>> = {
     const result = await collect(store, now).finally(() => saveStore(store));
     console.log(`progressed ${result.progressed}, remaining ${result.remaining}`);
     await setOutput('changed', String(result.progressed > 0));
+    await setOutput('remaining', String(result.remaining));
   },
   render: (store, now) => renderSite(store, now),
 };
