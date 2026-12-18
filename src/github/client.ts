@@ -19,10 +19,15 @@ const post = async <T>(query: string, variables: Record<string, unknown>): Promi
   const limited = response.status === 403 || response.status === 429;
   await respectRateLimit(response.headers, limited);
   if (!response.ok) throw new GraphqlError(`HTTP ${response.status}`);
-  const body = (await response.json()) as { data?: T; errors?: unknown };
-  if (!body.data) throw new GraphqlError(JSON.stringify(body.errors).slice(0, 300));
+  const body = (await response.json()) as { data?: T; errors?: GraphqlErrorEntry[] };
+  const failures = (body.errors ?? []).filter((error) => error.type !== 'NOT_FOUND');
+  if (!body.data || failures.length > 0) throw new GraphqlError(describe(failures.length > 0 ? failures : body.errors));
   return body.data;
 };
+
+type GraphqlErrorEntry = { type?: string; path?: string[]; message?: string };
+
+const describe = (errors: unknown): string => JSON.stringify(errors).slice(0, 300);
 
 const respectRateLimit = async (headers: Headers, limited: boolean): Promise<void> => {
   const remaining = Number(headers.get('x-ratelimit-remaining') ?? Infinity);

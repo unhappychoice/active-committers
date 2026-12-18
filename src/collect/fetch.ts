@@ -1,4 +1,4 @@
-import { StopRun } from '../budget.js';
+import { StopRun, hasTime } from '../budget.js';
 import { fetchWeeks, type WeekRequest, type WeekResults } from '../github/contributions.js';
 
 export type Fetcher = (requests: WeekRequest[], now: Date) => Promise<WeekResults>;
@@ -10,6 +10,7 @@ export const fetchAdaptive = (
 ): Promise<WeekResults> =>
   fetcher(requests, now).catch((error: unknown) => {
     if (error instanceof StopRun) throw error;
+    if (!hasTime()) throw new StopRun('out of time while retrying a failed batch');
     return splitAndFetch(requests, now, fetcher, error);
   });
 
