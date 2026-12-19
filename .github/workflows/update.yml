@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -17,9 +18,10 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 130 # up to 60 minutes waiting for the rate limit + the 55-minute budget
     outputs:
       changed: ${{ steps.collect.outputs.changed }}
+      remaining: ${{ steps.collect.outputs.remaining }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: check out the data branch
@@ -31,6 +33,12 @@ jobs:
           else
             git init -q -b data data && git -C data remote add origin "$DATA_URL"
           fi
+      - name: wait for the rate limit to reset
+        env:
+          GH_TOKEN: ${{ secrets.COLLECTOR_TOKEN || github.token }}
+        run: |
+          read -r remaining reset < <(gh api rate_limit --jq '.resources.graphql | "\(.remaining) \(.reset)"')
+          if [ "$remaining" -lt 100 ]; then sleep $(( reset - $(date +%s) + 5 )); fi
       - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: package.json
@@ -70,3 +78,13 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5.0.1
+
+  next:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' && needs.update.outputs.remaining != '0' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: queue the next run while users remain unsynced
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml -R "$GITHUB_REPOSITORY" --ref main
